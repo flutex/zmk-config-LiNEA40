@@ -2,7 +2,7 @@
  * OS default-layer auto-switching.
  *
  * BLE path (always): the active BLE profile index selects the OS layer set.
- *   Profile 0/3/4 -> Windows, 1 -> MAC, 2 -> iOS. This numeric behavior is
+ *   Profile 0/3 -> Windows, 1/4 -> MAC, 2 -> iOS. This numeric behavior is
  *   unchanged from the original implementation.
  *
  * USB path (CONFIG_ZMK_USB_HOST_OS_DETECTION): when the SELECTED endpoint is
@@ -44,7 +44,8 @@
 //   0: Windows → deactivate MAC(1) and IOS(2)
 //   1: Mac     → activate MAC(1), deactivate IOS(2)
 //   2: iOS     → activate IOS(2), deactivate MAC(1)
-//   3,4: Windows
+//   3: Windows
+//   4: Mac     → same as 1
 
 #define LAYER_MAC 1
 #define LAYER_IOS 2
@@ -73,10 +74,11 @@ static bool profile_jis(uint8_t profile) {
 static enum os_class os_class_for_profile(uint8_t profile) {
     switch (profile) {
     case 1:
+    case 4:
         return OS_MAC;
     case 2:
         return OS_IOS;
-    default: /* 0, 3, 4 and any out-of-range value */
+    default: /* 0, 3 and any out-of-range value */
         return OS_WIN;
     }
 }
