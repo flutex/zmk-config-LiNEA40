@@ -60,6 +60,6 @@ Mac アプリ **LineaStudio**（`~/Projects/app/LineaStudio`）から ZMK Studio
 
 ## 実装済み機能
 
-- BLEプロファイル連動のOSレイヤー切替（Profile 0/3/4=Win、1=MAC、2=iOS）
+- BLEプロファイル連動のOSレイヤー切替（Profile 0/3=Win、1/4=MAC、2=iOS）
 - トラックボールジェスチャー（layer10_Gesture 有効時）
 - WIRELESSレイヤー(6) Hキーでバッテリー残量タイプ入力（`L:XX% R:YY% BTn`）
