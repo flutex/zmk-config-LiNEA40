@@ -88,6 +88,66 @@
     };
 };
 
+// ジェスチャー用マクロ: 修飾キーを先に押し、少し待ってから本体キーを送る。
+// &kp LC(LEFT_ARROW) のように修飾キーと本体キーを同じ HID レポートで送ると、
+// Karabiner-Elements（Modify events オン）が本体キーを修飾キーより先に処理し、
+// 「ただの矢印キー」になって Mac mini でジェスチャーが効かないことがあるため（2026-12-06）。
+/ {
+    macros {
+        gest_prev_desktop: gest_prev_desktop {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Gesture Prev Desktop";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL>
+                , <&macro_tap &kp LEFT_ARROW>
+                , <&macro_release &kp LCTRL>
+                ;
+        };
+
+        gest_next_desktop: gest_next_desktop {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Gesture Next Desktop";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL>
+                , <&macro_tap &kp RIGHT_ARROW>
+                , <&macro_release &kp LCTRL>
+                ;
+        };
+
+        gest_mission_control: gest_mission_control {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Gesture Mission Control";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL>
+                , <&macro_tap &kp UP_ARROW>
+                , <&macro_release &kp LCTRL>
+                ;
+        };
+
+        gest_launchpad: gest_launchpad {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Gesture Launchpad";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LSHIFT &kp LGUI>
+                , <&macro_tap &kp A>
+                , <&macro_release &kp LGUI &kp LSHIFT>
+                ;
+        };
+    };
+};
+
 &zip_mouse_gesture {
     always-active;
     enable-eager-mode;
@@ -95,22 +155,22 @@
 
     prev_desktop {
         pattern = <GESTURE_LEFT>;
-        bindings = <&kp LC(LEFT_ARROW)>;
+        bindings = <&gest_prev_desktop>;
     };
 
     next_desktop {
         pattern = <GESTURE_RIGHT>;
-        bindings = <&kp LC(RIGHT_ARROW)>;
+        bindings = <&gest_next_desktop>;
     };
 
     mission_control {
         pattern = <GESTURE_UP>;
-        bindings = <&kp LC(UP_ARROW)>;
+        bindings = <&gest_mission_control>;
     };
 
     launchpad {
         pattern = <GESTURE_DOWN>;
-        bindings = <&kp LS(LG(A))>;
+        bindings = <&gest_launchpad>;
     };
 };
 
