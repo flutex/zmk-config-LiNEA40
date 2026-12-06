@@ -257,6 +257,41 @@
 
             tap-ms = <20>;
         };
+
+        // タブ移動キー: 修飾キーを先に押し、少し待ってから Tab を送る。
+        // &kp LC(LS(TAB)) のように修飾キーと Tab を同じ HID レポートで送ると、
+        // Karabiner-Elements（Modify events オン）が Tab を修飾キーより先に処理し、
+        // 素早い単押しが「ただの Tab」になるため（2026-12-06、Mac mini で確認）。
+        // pause-for-release でキーを押している間は Tab を押したままにし、長押しのリピートも維持する。
+        prev_tab: prev_tab {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Prev Tab";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL &kp LSHIFT>
+                , <&macro_press &kp TAB>
+                , <&macro_pause_for_release>
+                , <&macro_release &kp TAB>
+                , <&macro_release &kp LSHIFT &kp LCTRL>
+                ;
+        };
+
+        next_tab: next_tab {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Next Tab";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL>
+                , <&macro_press &kp TAB>
+                , <&macro_pause_for_release>
+                , <&macro_release &kp TAB>
+                , <&macro_release &kp LCTRL>
+                ;
+        };
     };
 
     keymap {
@@ -304,7 +339,7 @@
 
         CURSOR {
             bindings = <
-&kp LC(Q)  &kp LC(W)     &kp LC(W)  &kp LC(R)  &kp LC(T)                    &kp LC(LS(TAB))  &kp LC(TAB)     &mkp MCLK       &mkp MB4         &mkp MB5
+&kp LC(Q)  &kp LC(W)     &kp LC(W)  &kp LC(R)  &kp LC(T)                    &prev_tab         &next_tab       &mkp MCLK       &mkp MB4         &mkp MB5
 &kp LC(A)  &kp LC(S)     &kp LC(D)  &kp LC(F)  &kp LC(G)                    &kp PAGE_UP      &mkp MB1        &kp UP_ARROW    &mkp MB2         &kp DEL
 &kp LC(Z)  &kp LC(X)     &kp LC(C)  &kp LC(V)  &kp LC(B)                    &kp PAGE_DOWN    &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &trans
 &kp LCTRL  &kp LEFT_WIN  &trans     &trans     &trans     &trans    &trans  &trans                           &trans          &trans           &trans
@@ -359,7 +394,7 @@
 
         layer_8_forMac2 {
             bindings = <
-&kp LG(Q)     &kp LG(W)  &kp LG(W)  &kp LG(R)  &kp LG(T)                    &kp LC(LS(TAB))  &kp LC(TAB)     &mkp MCLK       &mkp MB4         &mkp MB5
+&kp LG(Q)     &kp LG(W)  &kp LG(W)  &kp LG(R)  &kp LG(T)                    &prev_tab         &next_tab       &mkp MCLK       &mkp MB4         &mkp MB5
 &kp LG(A)     &kp LG(A)  &kp LG(D)  &kp LG(F)  &kp LG(G)                    &kp PAGE_UP      &mkp MB1        &kp UP_ARROW    &mkp MB2         &kp DEL
 &kp LG(Z)     &kp LG(X)  &kp LG(C)  &kp LG(V)  &kp LG(B)                    &kp PAGE_DOWN    &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &trans
 &kp LEFT_WIN  &kp LCTRL  &trans     &trans     &trans     &trans    &trans  &trans                           &trans          &trans           &trans
