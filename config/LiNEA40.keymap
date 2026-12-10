@@ -88,6 +88,66 @@
     };
 };
 
+// ジェスチャー用マクロ: 修飾キーを先に押し、少し待ってから本体キーを送る。
+// &kp LC(LEFT_ARROW) のように修飾キーと本体キーを同じ HID レポートで送ると、
+// Karabiner-Elements（Modify events オン）が本体キーを修飾キーより先に処理し、
+// 「ただの矢印キー」になって Mac mini でジェスチャーが効かないことがあるため（2026-12-06）。
+/ {
+    macros {
+        gest_prev_desktop: gest_prev_desktop {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Gesture Prev Desktop";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL>
+                , <&macro_tap &kp LEFT_ARROW>
+                , <&macro_release &kp LCTRL>
+                ;
+        };
+
+        gest_next_desktop: gest_next_desktop {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Gesture Next Desktop";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL>
+                , <&macro_tap &kp RIGHT_ARROW>
+                , <&macro_release &kp LCTRL>
+                ;
+        };
+
+        gest_mission_control: gest_mission_control {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Gesture Mission Control";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL>
+                , <&macro_tap &kp UP_ARROW>
+                , <&macro_release &kp LCTRL>
+                ;
+        };
+
+        gest_launchpad: gest_launchpad {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Gesture Launchpad";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LSHIFT &kp LGUI>
+                , <&macro_tap &kp A>
+                , <&macro_release &kp LGUI &kp LSHIFT>
+                ;
+        };
+    };
+};
+
 &zip_mouse_gesture {
     always-active;
     enable-eager-mode;
@@ -95,22 +155,22 @@
 
     prev_desktop {
         pattern = <GESTURE_LEFT>;
-        bindings = <&kp LC(LEFT_ARROW)>;
+        bindings = <&gest_prev_desktop>;
     };
 
     next_desktop {
         pattern = <GESTURE_RIGHT>;
-        bindings = <&kp LC(RIGHT_ARROW)>;
+        bindings = <&gest_next_desktop>;
     };
 
     mission_control {
         pattern = <GESTURE_UP>;
-        bindings = <&kp LC(UP_ARROW)>;
+        bindings = <&gest_mission_control>;
     };
 
     launchpad {
         pattern = <GESTURE_DOWN>;
-        bindings = <&kp LS(LG(A))>;
+        bindings = <&gest_launchpad>;
     };
 };
 
@@ -147,7 +207,7 @@
         };
 
         plus {
-            bindings = <&kp PLUS>;
+            bindings = <&sf PLUS>;
             key-positions = <17 18>;
             layers = <6 15>;
         };
@@ -159,7 +219,7 @@
         };
 
         Asterisk {
-            bindings = <&kp ASTERISK>;
+            bindings = <&sf ASTERISK>;
             key-positions = <7 8>;
             layers = <6 15>;
         };
@@ -257,6 +317,75 @@
 
             tap-ms = <20>;
         };
+
+        // タブ移動キー: 修飾キーを先に押し、少し待ってから Tab を送る。
+        // &kp LC(LS(TAB)) のように修飾キーと Tab を同じ HID レポートで送ると、
+        // Karabiner-Elements（Modify events オン）が Tab を修飾キーより先に処理し、
+        // 素早い単押しが「ただの Tab」になるため（2026-12-06、Mac mini で確認）。
+        // pause-for-release でキーを押している間は Tab を押したままにし、長押しのリピートも維持する。
+        // Shift 付き記号キー: Shift を先に送り、少し待ってから本体キーをタップする。
+        // &kp QUESTION（= LS(SLASH)）のように Shift と本体キーを同じ HID レポートで送ると、
+        // Karabiner-Elements（Modify events オン）が本体キーを先に処理することがあり、
+        // かな入力中に「？」が「・」（Shift なしの /）になるため（2026-12-10、Mac mini で報告）。
+        // 押しっぱなしにはしない（次のキーとの重ね打ちで Shift が残り大文字化するのを防ぐ）。
+        sf: shift_first {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            display-name = "Shift First";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LSHIFT>
+                , <&macro_param_1to1>
+                , <&macro_tap &kp MACRO_PLACEHOLDER>
+                , <&macro_release &kp LSHIFT>
+                ;
+        };
+
+        // ジェスチャー用レイヤーキー（Mac レイヤーの L 長押し）。
+        // 通常の &lt は 200ms 押し続けるまでレイヤー10が有効にならず、その間のトラックボール移動は
+        // ジェスチャーとして数えられない（＝押してすぐ動かすと反応しない）。
+        // hold-while-undecided で押した瞬間からレイヤー10を有効にし、すぐにジェスチャーを拾う。
+        // レイヤー10は全て &trans なので、タップ判定（L 入力）になっても打鍵には影響しない。
+        lt_gest: lt_gesture {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Gesture Layer-Tap";
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            hold-while-undecided;
+            bindings = <&mo>, <&kp>;
+        };
+
+        prev_tab: prev_tab {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Prev Tab";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL &kp LSHIFT>
+                , <&macro_press &kp TAB>
+                , <&macro_pause_for_release>
+                , <&macro_release &kp TAB>
+                , <&macro_release &kp LSHIFT &kp LCTRL>
+                ;
+        };
+
+        next_tab: next_tab {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Next Tab";
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings
+                = <&macro_press &kp LCTRL>
+                , <&macro_press &kp TAB>
+                , <&macro_pause_for_release>
+                , <&macro_release &kp TAB>
+                , <&macro_release &kp LCTRL>
+                ;
+        };
     };
 
     keymap {
@@ -276,7 +405,7 @@
         MAC_Default {
             bindings = <
 &trans        &trans     &trans  &trans  &trans                    &trans       &trans  &trans               &trans    &trans
-&trans        &trans     &trans  &trans  &trans                    &trans       &trans  &trans               &lt 10 L  &trans
+&trans        &trans     &trans  &trans  &trans                    &trans       &trans  &trans               &lt_gest 10 L  &trans
 &trans        &trans     &trans  &trans  &trans                    &trans       &trans  &mt RIGHT_WIN COMMA  &trans    &trans
 &kp LEFT_WIN  &kp LCTRL  &trans  &trans  &trans  &trans    &trans  &lt 9 ENTER          &trans               &trans    &trans
             >;
@@ -304,7 +433,7 @@
 
         CURSOR {
             bindings = <
-&kp LC(Q)  &kp LC(W)     &kp LC(W)  &kp LC(R)  &kp LC(T)                    &kp LC(LS(TAB))  &kp LC(TAB)     &mkp MCLK       &mkp MB4         &mkp MB5
+&kp LC(Q)  &kp LC(W)     &kp LC(W)  &kp LC(R)  &kp LC(T)                    &prev_tab         &next_tab       &mkp MCLK       &mkp MB4         &mkp MB5
 &kp LC(A)  &kp LC(S)     &kp LC(D)  &kp LC(F)  &kp LC(G)                    &kp PAGE_UP      &mkp MB1        &kp UP_ARROW    &mkp MB2         &kp DEL
 &kp LC(Z)  &kp LC(X)     &kp LC(C)  &kp LC(V)  &kp LC(B)                    &kp PAGE_DOWN    &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &trans
 &kp LCTRL  &kp LEFT_WIN  &trans     &trans     &trans     &trans    &trans  &trans                           &trans          &trans           &trans
@@ -326,9 +455,9 @@
 
         SCROLL {
             bindings = <
-&kp SEMICOLON  &kp AMPERSAND    &kp ASTERISK  &kp LEFT_PARENTHESIS  &kp RIGHT_PARENTHESIS                     &kp BACKSLASH  &kp NUMBER_7  &kp NUMBER_8  &kp NUMBER_9  &kp DQT
-&kp COLON      &kp DOLLAR       &kp PERCENT   &kp CARET             &kp DOUBLE_QUOTES                         &kp LBKT       &kp NUMBER_4  &kp NUMBER_5  &kp NUMBER_6  &kp BACKSPACE
-&kp GRAVE      &kp EXCLAMATION  &kp AT_SIGN   &kp POUND             &kp QUESTION                              &kp RBKT       &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &kp TILDE
+&kp SEMICOLON  &sf AMPERSAND    &sf ASTERISK  &sf LEFT_PARENTHESIS  &sf RIGHT_PARENTHESIS                     &kp BACKSLASH  &kp NUMBER_7  &kp NUMBER_8  &kp NUMBER_9  &sf DQT
+&sf COLON      &sf DOLLAR       &sf PERCENT   &sf CARET             &sf DOUBLE_QUOTES                         &kp LBKT       &kp NUMBER_4  &kp NUMBER_5  &kp NUMBER_6  &kp BACKSPACE
+&kp GRAVE      &sf EXCLAMATION  &sf AT_SIGN   &sf POUND             &sf QUESTION                              &kp RBKT       &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &sf TILDE
 &trans         &trans           &trans        &trans                &trans                 &trans    &kp DEL  &kp NUMBER_0                 &trans        &trans        &trans
             >;
 
@@ -359,7 +488,7 @@
 
         layer_8_forMac2 {
             bindings = <
-&kp LG(Q)     &kp LG(W)  &kp LG(W)  &kp LG(R)  &kp LG(T)                    &kp LC(LS(TAB))  &kp LC(TAB)     &mkp MCLK       &mkp MB4         &mkp MB5
+&kp LG(Q)     &kp LG(W)  &kp LG(W)  &kp LG(R)  &kp LG(T)                    &prev_tab         &next_tab       &mkp MCLK       &mkp MB4         &mkp MB5
 &kp LG(A)     &kp LG(A)  &kp LG(D)  &kp LG(F)  &kp LG(G)                    &kp PAGE_UP      &mkp MB1        &kp UP_ARROW    &mkp MB2         &kp DEL
 &kp LG(Z)     &kp LG(X)  &kp LG(C)  &kp LG(V)  &kp LG(B)                    &kp PAGE_DOWN    &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &trans
 &kp LEFT_WIN  &kp LCTRL  &trans     &trans     &trans     &trans    &trans  &trans                           &trans          &trans           &trans
@@ -424,9 +553,9 @@
             // conditional_layers で SCROLL(6)+JIS_MODE(14) 同時Active時のみ有効化される。
             display-name = "JIS Sym";
             bindings = <
-&trans        &kp JP_AMPS   &kp JP_ASTRK  &kp JP_LPAR   &kp JP_RPAR                       &kp JP_BSLH   &trans  &trans  &trans  &kp JP_DQT
-&kp JP_COLON  &trans        &trans        &kp JP_CARET  &kp JP_DQT                        &kp JP_LBKT   &trans  &trans  &trans  &trans
-&kp JP_GRAVE  &trans        &kp JP_AT     &trans        &trans                            &kp JP_RBKT   &trans  &trans  &trans  &kp JP_TILDE
+&trans        &sf JP_AMPS   &sf JP_ASTRK  &sf JP_LPAR   &sf JP_RPAR                       &kp JP_BSLH   &trans  &trans  &trans  &sf JP_DQT
+&kp JP_COLON  &trans        &trans        &kp JP_CARET  &sf JP_DQT                        &kp JP_LBKT   &trans  &trans  &trans  &trans
+&sf JP_GRAVE  &trans        &kp JP_AT     &trans        &trans                            &kp JP_RBKT   &trans  &trans  &trans  &sf JP_TILDE
 &trans        &trans        &trans        &trans        &trans        &trans    &trans    &trans                &trans  &trans  &trans
             >;
         };
